@@ -4,106 +4,114 @@ const ALLOWED_ORIGINS = [
   "https://www.benscalzo.me"
 ];
 
-const LEADERBOARD_KEY = "global_top_scores";
-
-function respond(data, status, origin) {
-  const headers = {
-    "Content-Type": "application/json",
-    "Cache-Control": "no-store",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type"
-  };
-
-  if (ALLOWED_ORIGINS.includes(origin)) {
-    headers["Access-Control-Allow-Origin"] = origin;
-    headers["Vary"] = "Origin";
-  }
-
-  return new Response(JSON.stringify(data), {
-    status,
-    headers
-  });
-}
-
-function rankScores(scores) {
-  return scores.sort((a, b) =>
-    b.wpm - a.wpm ||
-    b.accuracy - a.accuracy ||
-    a.createdAt - b.createdAt
-  ).slice(0, 3);
-}
+const STORAGE_KEY = "global_top_scores";
 
 export default {
   async fetch(request, env) {
-    const origin = request.headers.get("Origin") || "";
     const url = new URL(request.url);
+    const origin = request.headers.get("Origin");
 
-    if (request.method === "OPTIONS") {
-      return respond({ success: true }, 200, origin);
+    // Allow direct browser testing (no Origin header),
+    // while restricting website requests to approved domains.
+    if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+      return json({ error: "Origin not allowed" }, 403);
     }
 
-    if (!ALLOWED_ORIGINS.includes(origin)) {
-      return respond({ error: "Origin not allowed" }, 403, origin);
+    const headers = {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    };
+
+    if (origin) {
+      headers["Access-Control-Allow-Origin"] = origin;
+      headers["Vary"] = "Origin";
+    }
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers });
     }
 
     if (url.pathname === "/leaderboard" && request.method === "GET") {
-      const scores =
-        await env.LEADERBOARD_KV.get(LEADERBOARD_KEY, "json") || [];
-
-      return respond({
-        success: true,
-        scores: rankScores(scores)
-      }, 200, origin);
+      try {
+        const scores = await env.LEADERBOARD_KV.get(STORAGE_KEY, "json");
+        return new Response(
+          JSON.stringify(scores || []),
+          { status: 200, headers }
+        );
+      } catch (error) {
+        return new Response(
+          JSON.stringify({ error: "Could not load leaderboard" }),
+          { status: 500, headers }
+        );
+      }
     }
 
     if (url.pathname === "/scores" && request.method === "POST") {
-      let body;
-
       try {
-        body = await request.json();
-      } catch {
-        return respond({ error: "Invalid JSON" }, 400, origin);
+        const body = await request.json();
+
+        const name = String(body.name || "Anonymous").trim().slice(0, 20);
+        const wpm = Number(body.wpm);
+        const accuracy = Number(body.accuracy);
+
+        if (
+          !Number.isFinite(wpm) ||
+          !Number.isFinite(accuracy) ||
+          wpm < 0 ||
+          wpm > 300 ||
+          accuracy < 0 ||
+          accuracy > 100
+        ) {
+          return new Response(
+            JSON.stringify({ error: "Invalid score" }),
+            { status: 400, headers }
+          );
+        }
+
+        const scores =
+          (await env.LEADERBOARD_KV.get(STORAGE_KEY, "json")) || [];
+
+        scores.push({
+          name,
+          wpm,
+          accuracy,
+          date: new Date().toISOString()
+        });
+
+        scores.sort((a, b) => b.wpm - a.wpm);
+        const topScores = scores.slice(0, 3);
+
+        await env.LEADERBOARD_KV.put(
+          STORAGE_KEY,
+          JSON.stringify(topScores)
+        );
+
+        return new Response(
+          JSON.stringify({
+            success: true,
+            leaderboard: topScores
+          }),
+          { status: 200, headers }
+        );
+      } catch (error) {
+        return new Response(
+          JSON.stringify({ error: "Could not save score" }),
+          { status: 500, headers }
+        );
       }
-
-      const username = String(body.username || "").trim();
-      const wpm = Number(body.wpm);
-      const accuracy = Number(body.accuracy);
-
-      if (!username || username.length > 20) {
-        return respond({ error: "Invalid username" }, 400, origin);
-      }
-
-      if (!Number.isInteger(wpm) || wpm < 1 || wpm > 1000) {
-        return respond({ error: "Invalid WPM" }, 400, origin);
-      }
-
-      if (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 100) {
-        return respond({ error: "Invalid accuracy" }, 400, origin);
-      }
-
-      const scores =
-        await env.LEADERBOARD_KV.get(LEADERBOARD_KEY, "json") || [];
-
-      scores.push({
-        username,
-        wpm,
-        accuracy,
-        createdAt: Date.now()
-      });
-
-      const updatedScores = rankScores(scores);
-
-      await env.LEADERBOARD_KV.put(
-        LEADERBOARD_KEY,
-        JSON.stringify(updatedScores)
-      );
-
-      return respond({
-        success: true,
-        scores: updatedScores
-      }, 200, origin);
     }
 
-    return respond({ error: "Not found" }, 404, origin);
+    return new Response(
+      JSON.stringify({ error: "Not found" }),
+      { status: 404, headers }
+    );
   }
 };
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
+}
