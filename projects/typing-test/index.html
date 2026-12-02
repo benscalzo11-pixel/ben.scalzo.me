@@ -55,7 +55,7 @@
     .leaderboard-empty{padding:16px 0;color:var(--muted);font-size:13px;line-height:1.5}
     .leaderboard-note{margin:17px 0 0;padding-top:13px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.5}
     .help{text-align:center;color:var(--muted);font-size:13px;margin:17px}
-    @media(max-width:800px){.wrap{width:min(100% - 28px,650px)}.content-grid{grid-template-columns:1fr}.leaderboard{position:static}.leaderboard-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.leaderboard-item{grid-template-columns:20px minmax(0,1fr);gap:5px}.leaderboard-stats{grid-column:2;text-align:left}.leaderboard-empty{grid-column:1/-1}.hero{padding-top:60px}}
+    @media(max-width:800px){.wrap{width:min(100% - 28px,650px)}.content-grid{grid-template-columns:1fr}.leaderboard{position:static}.leaderboard-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.leaderboard-item{grid-template-columns:20px minmax(0,1fr);gap:5px}.leaderboard-stats{grid-column:2;text-align:left}.leaderboard-empty{grid-column:1/-1}.hero{padding-top:60px}}
     @media(max-width:550px){.wrap{width:min(100% - 22px,650px)}.hero{padding-top:60px}.test{padding:21px 17px}.words{font-size:19px;line-height:1.78}.hint{display:none}.scores{gap:22px}.score b{font-size:34px}.leaderboard{padding:18px}.leaderboard-list{grid-template-columns:1fr}.leaderboard-item{grid-template-columns:25px minmax(0,1fr) auto}.leaderboard-stats{grid-column:auto;text-align:right}.save-row{flex-direction:column}.save-row button{width:100%}}
   </style>
 </head>
@@ -97,7 +97,7 @@
 
       <aside class="leaderboard" aria-label="Typing leaderboard">
         <h2>Leaderboard</h2>
-        <p class="leaderboard-subtitle">Top 3 scores worldwide</p>
+        <p class="leaderboard-subtitle">Top 10 scores worldwide</p>
         <ol class="leaderboard-list" id="leaderboardList">
           <li class="leaderboard-empty">Loading global leaderboard...</li>
         </ol>
@@ -237,7 +237,7 @@
         return;
       }
 
-      scores.slice(0, 3).forEach((score, index) => {
+      scores.slice(0, 10).forEach((score, index) => {
         const item = document.createElement('li');
         item.className = 'leaderboard-item';
 
@@ -336,13 +336,13 @@
       try {
         const scores = await getLeaderboard();
 
-        // If fewer than three scores exist, a score with 96% accuracy qualifies.
-        if (scores.length < 3) return true;
+        // If fewer than 10 scores exist, a score with 96% accuracy qualifies.
+        if (scores.length < 10) return true;
 
-        const lowestTopScore = Number(scores[2].wpm);
+        const tenthPlaceWpm = Number(scores[9].wpm);
 
-        // A score must match or beat the current third-place WPM.
-        return score.wpm >= lowestTopScore;
+        // The score must match or beat the current tenth-place WPM.
+        return score.wpm >= tenthPlaceWpm;
       } catch (error) {
         // If the leaderboard cannot be checked, do not show the save option.
         return false;
@@ -377,7 +377,7 @@
       if (accuracy >= 96) {
         const eligible = await checkEligibility(completedScore);
 
-        // Do not show the save form if the score does not qualify.
+        // Only show the save form if the score qualifies.
         if (eligible && finished && completedScore) {
           saveScoreSection.classList.add('visible');
           leaderboardName.focus();
@@ -438,13 +438,13 @@
         const scores = Array.isArray(data.leaderboard) ? data.leaderboard : [];
         renderLeaderboard(scores);
 
-        const madeTopThree = scores.some(score =>
+        const madeTopTen = scores.some(score =>
           score.name === name &&
           Number(score.wpm) === completedScore.wpm &&
           Number(score.accuracy) === completedScore.accuracy
         );
 
-        if (madeTopThree) {
+        if (madeTopTen) {
           saveMessage.textContent = 'Score submitted! You are on the global leaderboard.';
         } else {
           saveScoreSection.classList.remove('visible');
