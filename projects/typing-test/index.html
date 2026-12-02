@@ -493,12 +493,21 @@
     saveScoreButton.addEventListener('click', saveCompletedScore);
 
     leaderboardName.addEventListener('keydown', event => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        saveCompletedScore();
-      }
-    });
+  if (event.key === 'Enter') {
+    event.preventDefault();
 
+    const name = leaderboardName.value.trim();
+
+    if (!name) {
+      // Skip saving and go straight to the next passage.
+      reset();
+      return;
+    }
+
+    // A username was entered, so submit the score.
+    saveCompletedScore();
+  }
+});
     document.addEventListener('keydown', event => {
       if (finished && event.key === 'Enter' && document.activeElement !== leaderboardName) {
         event.preventDefault();
