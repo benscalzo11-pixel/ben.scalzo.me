@@ -1,552 +1,112 @@
+
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Type — ben.scalzo</title>
-
   <style>
-    :root {
-      --bg: #101216;
-      --card: #181d27;
-      --text: #f2f4f7;
-      --muted: #818b9d;
-      --lime: #9eff6a;
-      --bad: #ff6975;
-      --line: #2a303c;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-
-    .wrap {
-      width: min(1120px, calc(100% - 34px));
-      margin: auto;
-      padding: 30px 0 65px;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand {
-      font-weight: 850;
-      font-size: 21px;
-      letter-spacing: -.06em;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .back {
-      font-size: 13px;
-      color: var(--muted);
-      text-decoration: none;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 84px 0 30px;
-    }
-
-    .hero h1 {
-      font-size: clamp(42px, 7vw, 72px);
-      line-height: 1;
-      letter-spacing: -.08em;
-      margin: 0 0 12px;
-    }
-
-    .hero p {
-      margin: 0;
-      color: var(--muted);
-    }
-
-    /* MAIN TWO-COLUMN LAYOUT */
-
-    .content-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 270px;
-      gap: 22px;
-      align-items: start;
-    }
-
-    .test {
-      position: relative;
-      min-width: 0;
-      padding: 32px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--card);
-      overflow: hidden;
-    }
-
-    .words {
-      min-height: 190px;
-      color: #697588;
-      font: 24px/1.82 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      letter-spacing: .01em;
-      word-break: break-word;
-      user-select: none;
-    }
-
-    .correct { color: var(--text); }
-
-    .wrong {
-      color: var(--bad);
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-    }
-
-    .current {
-      border-left: 2px solid var(--lime);
-    }
-
-    textarea {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      resize: none;
-      cursor: text;
-    }
-
-    .bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 21px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-    }
-
-    .hint {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    button {
-      border: 0;
-      border-radius: 9px;
-      background: var(--lime);
-      color: #15200f;
-      font: 800 13px Inter, system-ui, sans-serif;
-      padding: 10px 14px;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    /* RESULTS SCREEN */
-
-    .result {
-      display: none;
-      position: absolute;
-      inset: 0;
-      background: #101216f4;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      overflow-y: auto;
-    }
-
-    .result.show { display: flex; }
-
-    .result h2 {
-      font-size: 44px;
-      letter-spacing: -.07em;
-      margin: 10px;
-    }
-
-    .scores {
-      display: flex;
-      justify-content: center;
-      gap: 30px;
-      margin: 25px 0;
-    }
-
-    .score b {
-      display: block;
-      color: var(--lime);
-      font-size: 42px;
-      letter-spacing: -.08em;
-    }
-
-    .score span {
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: .12em;
-    }
-
-    .shortcut {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .shortcut kbd {
-      border: 1px solid #495264;
-      border-radius: 4px;
-      padding: 2px 5px;
-      color: var(--text);
-      font: inherit;
-    }
-
-    /* SAVE SCORE AREA */
-
-    .save-score {
-      width: min(330px, 100%);
-      margin: 0 auto 14px;
-    }
-
-    .save-score label {
-      display: block;
-      text-align: left;
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 7px;
-    }
-
-    .save-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .save-row input {
-      min-width: 0;
-      flex: 1;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #181d27;
-      color: var(--text);
-      padding: 10px 11px;
-      font: 14px Inter, system-ui, sans-serif;
-      outline: none;
-    }
-
-    .save-row input:focus {
-      border-color: var(--lime);
-    }
-
-    .save-message {
-      min-height: 18px;
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    /* LEADERBOARD */
-
-    .leaderboard {
-      position: sticky;
-      top: 22px;
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--card);
-    }
-
-    .leaderboard h2 {
-      margin: 0;
-      font-size: 19px;
-      letter-spacing: -.04em;
-    }
-
-    .leaderboard-subtitle {
-      margin: 6px 0 20px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .leaderboard-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .leaderboard-item {
-      display: grid;
-      grid-template-columns: 25px minmax(0, 1fr) auto;
-      gap: 9px;
-      align-items: center;
-      padding: 13px 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .leaderboard-rank {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .leaderboard-name {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .leaderboard-stats { text-align: right; }
-
-    .leaderboard-wpm {
-      display: block;
-      color: var(--lime);
-      font-size: 17px;
-      font-weight: 850;
-      line-height: 1.1;
-    }
-
-    .leaderboard-accuracy {
-      display: block;
-      color: var(--muted);
-      font-size: 10px;
-      margin-top: 4px;
-    }
-
-    .leaderboard-empty {
-      padding: 16px 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .leaderboard-note {
-      margin: 17px 0 0;
-      padding-top: 13px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-    }
-
-    .help {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      margin: 17px;
-    }
-
-    /* MOBILE LAYOUT */
-
-    @media(max-width: 800px) {
-      .wrap {
-        width: min(100% - 28px, 650px);
-      }
-
-      .content-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .leaderboard {
-        position: static;
-      }
-
-      .leaderboard-list {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .leaderboard-item {
-        grid-template-columns: 20px minmax(0, 1fr);
-        gap: 5px;
-      }
-
-      .leaderboard-stats {
-        grid-column: 2;
-        text-align: left;
-      }
-
-      .leaderboard-empty {
-        grid-column: 1 / -1;
-      }
-
-      .hero { padding-top: 60px; }
-    }
-
-    @media(max-width: 550px) {
-      .wrap {
-        width: min(100% - 22px, 650px);
-      }
-
-      .hero { padding-top: 60px; }
-
-      .test { padding: 21px 17px; }
-
-      .words {
-        font-size: 19px;
-        line-height: 1.78;
-      }
-
-      .hint { display: none; }
-
-      .scores { gap: 22px; }
-
-      .score b { font-size: 34px; }
-
-      .leaderboard { padding: 18px; }
-
-      .leaderboard-list {
-        grid-template-columns: 1fr;
-      }
-
-      .leaderboard-item {
-        grid-template-columns: 25px minmax(0, 1fr) auto;
-      }
-
-      .leaderboard-stats {
-        grid-column: auto;
-        text-align: right;
-      }
-
-      .save-row {
-        flex-direction: column;
-      }
-
-      .save-row button { width: 100%; }
-    }
+    :root{--bg:#101216;--card:#181d27;--text:#f2f4f7;--muted:#818b9d;--lime:#9eff6a;--bad:#ff6975;--line:#2a303c}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .wrap{width:min(1120px,calc(100% - 34px));margin:auto;padding:30px 0 65px}
+    header{display:flex;justify-content:space-between;align-items:center}
+    .brand{font-weight:850;font-size:21px;letter-spacing:-.06em;color:var(--text);text-decoration:none}
+    .back{font-size:13px;color:var(--muted);text-decoration:none}
+    .hero{text-align:center;padding:84px 0 30px}
+    .hero h1{font-size:clamp(42px,7vw,72px);line-height:1;letter-spacing:-.08em;margin:0 0 12px}
+    .hero p{margin:0;color:var(--muted)}
+    .content-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}
+    .test{position:relative;min-width:0;padding:32px;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+    .words{min-height:190px;color:#697588;font:24px/1.82 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.01em;word-break:break-word;user-select:none}
+    .correct{color:var(--text)}
+    .wrong{color:var(--bad);text-decoration:underline;text-decoration-thickness:2px}
+    .current{border-left:2px solid var(--lime)}
+    textarea{position:absolute;inset:0;width:100%;height:100%;opacity:0;resize:none;cursor:text}
+    .bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:21px;padding-top:18px;border-top:1px solid var(--line)}
+    .hint{font-size:13px;color:var(--muted)}
+    button{border:0;border-radius:9px;background:var(--lime);color:#15200f;font:800 13px Inter,system-ui,sans-serif;padding:10px 14px;cursor:pointer}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .result{display:none;position:absolute;inset:0;background:#101216f4;align-items:center;justify-content:center;text-align:center;padding:20px;overflow-y:auto}
+    .result.show{display:flex}
+    .result h2{font-size:44px;letter-spacing:-.07em;margin:10px}
+    .scores{display:flex;justify-content:center;gap:30px;margin:25px 0}
+    .score b{display:block;color:var(--lime);font-size:42px;letter-spacing:-.08em}
+    .score span{font-size:11px;color:var(--muted);letter-spacing:.12em}
+    .shortcut{margin:0 0 14px;color:var(--muted);font-size:12px}
+    .shortcut kbd{border:1px solid #495264;border-radius:4px;padding:2px 5px;color:var(--text);font:inherit}
+    .save-score{width:min(330px,100%);margin:0 auto 14px}
+    .save-score label{display:block;text-align:left;color:var(--muted);font-size:12px;margin:0 0 7px}
+    .save-row{display:flex;gap:8px}
+    .save-row input{min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;background:#181d27;color:var(--text);padding:10px 11px;font:14px Inter,system-ui,sans-serif;outline:none}
+    .save-row input:focus{border-color:var(--lime)}
+    .save-message{min-height:18px;margin:8px 0 0;color:var(--muted);font-size:12px}
+    .leaderboard{position:sticky;top:22px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+    .leaderboard h2{margin:0;font-size:19px;letter-spacing:-.04em}
+    .leaderboard-subtitle{margin:6px 0 20px;color:var(--muted);font-size:12px;line-height:1.5}
+    .leaderboard-list{list-style:none;margin:0;padding:0}
+    .leaderboard-item{display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:9px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+    .leaderboard-rank{color:var(--muted);font-size:12px;font-weight:800}
+    .leaderboard-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700}
+    .leaderboard-stats{text-align:right}
+    .leaderboard-wpm{display:block;color:var(--lime);font-size:17px;font-weight:850;line-height:1.1}
+    .leaderboard-accuracy{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+    .leaderboard-empty{padding:16px 0;color:var(--muted);font-size:13px;line-height:1.5}
+    .leaderboard-note{margin:17px 0 0;padding-top:13px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.5}
+    .help{text-align:center;color:var(--muted);font-size:13px;margin:17px}
+    @media(max-width:800px){.wrap{width:min(100% - 28px,650px)}.content-grid{grid-template-columns:1fr}.leaderboard{position:static}.leaderboard-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.leaderboard-item{grid-template-columns:20px minmax(0,1fr);gap:5px}.leaderboard-stats{grid-column:2;text-align:left}.leaderboard-empty{grid-column:1/-1}.hero{padding-top:60px}}
+    @media(max-width:550px){.wrap{width:min(100% - 22px,650px)}.hero{padding-top:60px}.test{padding:21px 17px}.words{font-size:19px;line-height:1.78}.hint{display:none}.scores{gap:22px}.score b{font-size:34px}.leaderboard{padding:18px}.leaderboard-list{grid-template-columns:1fr}.leaderboard-item{grid-template-columns:25px minmax(0,1fr) auto}.leaderboard-stats{grid-column:auto;text-align:right}.save-row{flex-direction:column}.save-row button{width:100%}}
   </style>
 </head>
-
 <body>
   <main class="wrap">
-
-    <header>
-      <a class="brand" href="../../">type</a>
-      <a class="back" href="../../">← Projects</a>
-    </header>
-
-    <section class="hero">
-      <h1>Just type.</h1>
-      <p>One paragraph. No clock. Finish when you finish.</p>
-    </section>
+    <header><a class="brand" href="../../">type</a><a class="back" href="../../">← Projects</a></header>
+    <section class="hero"><h1>Just type.</h1><p>One paragraph. No clock. Finish when you finish.</p></section>
 
     <div class="content-grid">
-
-      <!-- TYPING TEST -->
-
       <section class="test">
-
         <div class="words" id="words"></div>
-
-        <textarea
-          id="input"
-          aria-label="Type the displayed paragraph"
-          autocapitalize="off"
-          autocorrect="off"
-          spellcheck="false"
-        ></textarea>
-
-        <div class="bottom">
-          <span class="hint">Click the paragraph and start typing.</span>
-          <button id="newText">New paragraph</button>
-        </div>
-
-        <!-- RESULTS -->
-
+        <textarea id="input" aria-label="Type the displayed paragraph" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <div class="bottom"><span class="hint">Click the paragraph and start typing.</span><button id="newText">New paragraph</button></div>
         <div class="result" id="result">
           <div>
             <small>PARAGRAPH COMPLETE</small>
-
             <h2>Done.</h2>
-
             <div class="scores">
-              <div class="score">
-                <b id="finalWpm">0</b>
-                <span>WPM</span>
-              </div>
-
-              <div class="score">
-                <b id="finalAccuracy">100%</b>
-                <span>ACCURACY</span>
-              </div>
-
-              <div class="score">
-                <b id="finalTime">0s</b>
-                <span>TIME</span>
-              </div>
+              <div class="score"><b id="finalWpm">0</b><span>WPM</span></div>
+              <div class="score"><b id="finalAccuracy">100%</b><span>ACCURACY</span></div>
+              <div class="score"><b id="finalTime">0s</b><span>TIME</span></div>
             </div>
-
             <div class="save-score">
-              <label for="leaderboardName">
-                Save your score (96% accuracy required)
-              </label>
-
+              <label for="leaderboardName">Save your score (96% accuracy required)</label>
               <div class="save-row">
-                <input
-                  id="leaderboardName"
-                  type="text"
-                  maxlength="20"
-                  placeholder="Your username"
-                  autocomplete="nickname"
-                >
-
-                <button id="saveScore" type="button">
-                  Save score
-                </button>
+                <input id="leaderboardName" type="text" maxlength="20" placeholder="Your username" autocomplete="nickname">
+                <button id="saveScore" type="button">Save score</button>
               </div>
-
               <p class="save-message" id="saveMessage" aria-live="polite"></p>
             </div>
-
-            <p class="shortcut">
-              Press <kbd>Enter</kbd> for the next paragraph
-            </p>
-
+            <p class="shortcut">Press <kbd>Enter</kbd> for the next paragraph</p>
             <button id="again">Next paragraph</button>
           </div>
         </div>
-
       </section>
 
-      <!-- LEADERBOARD -->
-
       <aside class="leaderboard" aria-label="Typing leaderboard">
-
         <h2>Leaderboard</h2>
-
-        <p class="leaderboard-subtitle">
-          Top 3 scores on this browser
-        </p>
-
+        <p class="leaderboard-subtitle">Top 3 scores worldwide</p>
         <ol class="leaderboard-list" id="leaderboardList">
-          <li class="leaderboard-empty">
-            No scores yet. Complete a paragraph with at least 96% accuracy to qualify.
-          </li>
+          <li class="leaderboard-empty">Loading global leaderboard...</li>
         </ol>
-
-        <p class="leaderboard-note">
-          Scores are saved on this device and browser only.
-          They are not shared with other visitors.
-        </p>
-
+        <p class="leaderboard-note">Shared leaderboard for all visitors. Scores may reset if the storage is cleared.</p>
       </aside>
-
     </div>
-
-    <p class="help">
-      Your WPM is calculated from your first keystroke to your last.
-    </p>
-
+    <p class="help">Your WPM is calculated from your first keystroke to your last.</p>
   </main>
 
   <script>
-    const passages = [
+    const API_URL = 'https://typing-leaderboard-api.ben-scalzo11.workers.dev';
+
+    const passages=[
       "A paper map folds into a rectangle, but it holds a whole world of roads, rivers, and tiny towns. The best part is tracing a route with one finger and imagining every stop along the way.",
       "Early in the morning, the bakery window fogged up while trays of bread cooled inside. A cyclist paused at the corner, caught the warm smell, and decided breakfast could wait no longer.",
       "The library return slot made a soft clunk each time a book landed inside. On the other side of the wall, someone was already sorting stories into neat rows for their next readers.",
@@ -592,7 +152,7 @@
       "A good playlist can change the pace of an entire afternoon. One song makes chores easier, another makes a walk feel cinematic, and a third becomes impossible not to replay.",
       "The astronaut training room had buttons, screens, and a simulator that tilted without warning. Even on the ground, learning how to stay calm was part of the mission.",
       "A board game rulebook can look intimidating at first. Ten minutes later, everyone is arguing cheerfully about a strategy that seemed obvious only one turn ago.",
-      "The coffee shop patio was busy with laptops, notebooks, and half-finished conversations. A sparrow hopped between tables, clearly convinced it owned the entire place.",
+      "The coffee shop patio was busy with laptops, notebooks, and half-finished conversations. A sparrow hopped between tables, clearly convinced it owned the entire park.",
       "A rainy day is a good day for building something small. A cardboard tower, a strange sandwich, or a new level in a game can make the hours disappear.",
       "The runner tied one shoe twice before the race began. It was not about luck; it was about starting with one less thing to worry about when the whistle blew.",
       "A lighthouse does not chase ships through the waves. It stays in one place, keeps shining, and gives people far away a better idea of where they are.",
@@ -602,341 +162,250 @@
       "A pencil sketch begins with light marks that can almost disappear. Slowly, the lines become shapes, the shapes become a face or a place, and the blank paper stops being blank."
     ];
 
-    const words = document.getElementById('words');
-    const input = document.getElementById('input');
-    const result = document.getElementById('result');
+    const words=document.getElementById('words');
+    const input=document.getElementById('input');
+    const result=document.getElementById('result');
+    const leaderboardList=document.getElementById('leaderboardList');
+    const leaderboardName=document.getElementById('leaderboardName');
+    const saveScoreButton=document.getElementById('saveScore');
+    const saveMessage=document.getElementById('saveMessage');
 
-    const leaderboardList = document.getElementById('leaderboardList');
-    const leaderboardName = document.getElementById('leaderboardName');
-    const saveScoreButton = document.getElementById('saveScore');
-    const saveMessage = document.getElementById('saveMessage');
+    let text='',startedAt=0,started=false,finished=false,last=-1;
+    let completedScore=null;
+    let scoreSaved=false;
+    let leaderboardLoading=false;
 
-    const LEADERBOARD_KEY = 'ben_scalzo_typing_leaderboard_v1';
-
-    let text = '';
-    let startedAt = 0;
-    let started = false;
-    let finished = false;
-    let last = -1;
-
-    let completedScore = null;
-    let scoreSaved = false;
-
-    /* LOAD LEADERBOARD */
-
-    function loadLeaderboard() {
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem(LEADERBOARD_KEY) || '[]'
-        );
-
-        if (!Array.isArray(saved)) return [];
-
-        return saved
-          .filter(item =>
-            item &&
-            typeof item.username === 'string' &&
-            Number.isFinite(item.wpm) &&
-            Number.isFinite(item.accuracy) &&
-            item.accuracy >= 96
-          )
-          .sort((a, b) =>
-            b.wpm - a.wpm ||
-            b.accuracy - a.accuracy ||
-            a.savedAt - b.savedAt
-          )
-          .slice(0, 3);
-
-      } catch (error) {
-        return [];
-      }
-    }
-
-    /* DISPLAY LEADERBOARD */
-
-    function renderLeaderboard() {
-      const scores = loadLeaderboard();
-
+    function renderLeaderboard(scores){
       leaderboardList.replaceChildren();
 
-      if (scores.length === 0) {
-        const empty = document.createElement('li');
-        empty.className = 'leaderboard-empty';
-        empty.textContent =
-          'No scores yet. Complete a paragraph with at least 96% accuracy to qualify.';
-
+      if(!Array.isArray(scores)||scores.length===0){
+        const empty=document.createElement('li');
+        empty.className='leaderboard-empty';
+        empty.textContent='No scores yet. Be the first to qualify!';
         leaderboardList.appendChild(empty);
         return;
       }
 
-      scores.forEach((score, index) => {
-        const item = document.createElement('li');
-        item.className = 'leaderboard-item';
+      scores.slice(0,3).forEach((score,index)=>{
+        const item=document.createElement('li');
+        item.className='leaderboard-item';
 
-        const rank = document.createElement('span');
-        rank.className = 'leaderboard-rank';
-        rank.textContent = '#' + (index + 1);
+        const rank=document.createElement('span');
+        rank.className='leaderboard-rank';
+        rank.textContent='#'+(index+1);
 
-        const name = document.createElement('span');
-        name.className = 'leaderboard-name';
-        name.textContent = score.username;
+        const name=document.createElement('span');
+        name.className='leaderboard-name';
+        name.textContent=score.username;
 
-        const stats = document.createElement('span');
-        stats.className = 'leaderboard-stats';
+        const stats=document.createElement('span');
+        stats.className='leaderboard-stats';
 
-        const wpm = document.createElement('span');
-        wpm.className = 'leaderboard-wpm';
-        wpm.textContent = score.wpm + ' WPM';
+        const wpm=document.createElement('span');
+        wpm.className='leaderboard-wpm';
+        wpm.textContent=score.wpm+' WPM';
 
-        const accuracy = document.createElement('span');
-        accuracy.className = 'leaderboard-accuracy';
-        accuracy.textContent = score.accuracy + '% accuracy';
+        const accuracy=document.createElement('span');
+        accuracy.className='leaderboard-accuracy';
+        accuracy.textContent=score.accuracy+'% accuracy';
 
-        stats.append(wpm, accuracy);
-        item.append(rank, name, stats);
-
+        stats.append(wpm,accuracy);
+        item.append(rank,name,stats);
         leaderboardList.appendChild(item);
       });
     }
 
-    /* CHOOSE PARAGRAPH */
+    async function refreshLeaderboard(){
+      if(leaderboardLoading)return;
+      leaderboardLoading=true;
 
-    function choose() {
+      try{
+        const response=await fetch(API_URL+'/leaderboard',{cache:'no-store'});
+        if(!response.ok)throw new Error('Leaderboard request failed');
+
+        const data=await response.json();
+        if(!data.success)throw new Error('Invalid leaderboard response');
+
+        renderLeaderboard(data.scores);
+      }catch(error){
+        leaderboardList.replaceChildren();
+        const message=document.createElement('li');
+        message.className='leaderboard-empty';
+        message.textContent='Leaderboard temporarily unavailable. It may take a moment to wake up.';
+        leaderboardList.appendChild(message);
+      }finally{
+        leaderboardLoading=false;
+      }
+    }
+
+    function choose(){
       let next;
-
-      do {
-        next = Math.floor(Math.random() * passages.length);
-      } while (next === last);
-
-      last = next;
-
+      do{next=Math.floor(Math.random()*passages.length)}while(next===last);
+      last=next;
       return passages[next];
     }
 
-    /* DRAW TYPING TEXT */
+    function draw(){
+      const typed=input.value;
+      const fragment=document.createDocumentFragment();
 
-    function draw() {
-      const typed = input.value;
-      const fragment = document.createDocumentFragment();
-
-      for (let i = 0; i < text.length; i++) {
-        const span = document.createElement('span');
-
-        const cls = i < typed.length
-          ? (typed[i] === text[i] ? 'correct' : 'wrong')
-          : i === typed.length
-            ? 'current'
-            : '';
-
-        if (cls) span.className = cls;
-
-        span.textContent = text[i];
-
+      for(let i=0;i<text.length;i++){
+        const span=document.createElement('span');
+        const cls=i<typed.length?(typed[i]===text[i]?'correct':'wrong'):i===typed.length?'current':'';
+        if(cls)span.className=cls;
+        span.textContent=text[i];
         fragment.appendChild(span);
       }
 
       words.replaceChildren(fragment);
     }
 
-    /* FINISH TYPING TEST */
+    function finish(){
+      if(finished)return;
+      finished=true;
 
-    function finish() {
-      if (finished) return;
+      const seconds=Math.max((Date.now()-startedAt)/1000,.1);
+      const typed=input.value;
+      const correct=[...typed].filter((character,index)=>character===text[index]).length;
+      const wpm=Math.round((correct/5)/(seconds/60));
+      const accuracy=typed.length?Math.round(correct/typed.length*100):100;
 
-      finished = true;
+      completedScore={wpm,accuracy};
+      scoreSaved=false;
 
-      const seconds = Math.max(
-        (Date.now() - startedAt) / 1000,
-        0.1
-      );
+      document.getElementById('finalWpm').textContent=wpm;
+      document.getElementById('finalAccuracy').textContent=accuracy+'%';
+      document.getElementById('finalTime').textContent=Math.round(seconds)+'s';
 
-      const typed = input.value;
-
-      const correct = [...typed].filter(
-        (character, index) => character === text[index]
-      ).length;
-
-      const wpm = Math.round(
-        (correct / 5) / (seconds / 60)
-      );
-
-      const accuracy = typed.length
-        ? Math.round(correct / typed.length * 100)
-        : 100;
-
-      completedScore = { wpm, accuracy };
-      scoreSaved = false;
-
-      document.getElementById('finalWpm').textContent = wpm;
-      document.getElementById('finalAccuracy').textContent = accuracy + '%';
-      document.getElementById('finalTime').textContent = Math.round(seconds) + 's';
-
-      leaderboardName.value = '';
-
-      if (accuracy < 96) {
-        saveMessage.textContent =
-          'Score not eligible: accuracy must be at least 96%.';
-      } else {
-        saveMessage.textContent = '';
-      }
-
-      saveScoreButton.disabled = accuracy < 96;
+      leaderboardName.value='';
+      saveMessage.textContent=accuracy<96?'Score not eligible: accuracy must be at least 96%.':'';
+      saveScoreButton.disabled=accuracy<96;
 
       input.blur();
       result.classList.add('show');
 
-      if (accuracy >= 96) {
-        leaderboardName.focus();
-      }
+      if(accuracy>=96)leaderboardName.focus();
     }
 
-    /* SAVE SCORE */
+    async function saveCompletedScore(){
+      if(!completedScore||scoreSaved)return;
 
-    function saveCompletedScore() {
-      if (!completedScore || scoreSaved) return;
-
-      if (completedScore.accuracy < 96) {
-        saveMessage.textContent =
-          'Score not eligible: accuracy must be at least 96%.';
+      if(completedScore.accuracy<96){
+        saveMessage.textContent='Score not eligible: accuracy must be at least 96%.';
         return;
       }
 
-      const username = leaderboardName.value.trim();
+      const username=leaderboardName.value.trim();
 
-      if (!username) {
-        saveMessage.textContent = 'Please enter a username first.';
+      if(!username){
+        saveMessage.textContent='Please enter a username first.';
         leaderboardName.focus();
         return;
       }
 
-      if (username.length > 20) {
-        saveMessage.textContent =
-          'Username must be 20 characters or fewer.';
+      if(username.length>20){
+        saveMessage.textContent='Username must be 20 characters or fewer.';
         return;
       }
 
-      const scores = loadLeaderboard();
+      saveScoreButton.disabled=true;
+      saveMessage.textContent='Submitting score...';
 
-      const newScore = {
-        username,
-        wpm: completedScore.wpm,
-        accuracy: completedScore.accuracy,
-        savedAt: Date.now()
-      };
+      try{
+        const response=await fetch(API_URL+'/scores',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            username,
+            wpm:completedScore.wpm,
+            accuracy:completedScore.accuracy
+          })
+        });
 
-      const ranked = [...scores, newScore].sort((a, b) =>
-        b.wpm - a.wpm ||
-        b.accuracy - a.accuracy ||
-        a.savedAt - b.savedAt
-      );
+        const data=await response.json();
 
-      const topThree = ranked.slice(0, 3);
+        if(!response.ok||!data.success){
+          throw new Error(data.error||'Could not submit score.');
+        }
 
-      if (!topThree.includes(newScore)) {
-        saveMessage.textContent =
-          'Your score did not make the top 3. Keep practicing!';
+        scoreSaved=true;
 
-        scoreSaved = true;
-        return;
-      }
+        const scores=Array.isArray(data.scores)?data.scores:[];
+        renderLeaderboard(scores);
 
-      try {
-        localStorage.setItem(
-          LEADERBOARD_KEY,
-          JSON.stringify(topThree)
+        const madeTopThree=scores.some(score=>
+          score.username===username&&
+          Number(score.wpm)===completedScore.wpm&&
+          Number(score.accuracy)===completedScore.accuracy
         );
 
-        scoreSaved = true;
+        if(madeTopThree){
+          saveMessage.textContent='Score submitted! You are on the global leaderboard.';
+        }else{
+          saveMessage.textContent='Score submitted, but it did not make the top 3. Keep practicing!';
+        }
 
-        renderLeaderboard();
-
-        saveMessage.textContent =
-          'Score saved to the leaderboard!';
-
-        saveScoreButton.disabled = true;
-
-      } catch (error) {
-        saveMessage.textContent =
-          'Your browser blocked local storage, so this score could not be saved.';
+        saveScoreButton.disabled=true;
+        refreshLeaderboard();
+      }catch(error){
+        saveMessage.textContent='Could not submit score. Please try again.';
+        saveScoreButton.disabled=false;
       }
     }
 
-    /* RESET TEST */
-
-    function reset() {
-      text = choose();
-
-      input.value = '';
-      started = false;
-      finished = false;
-      completedScore = null;
-      scoreSaved = false;
-
-      saveScoreButton.disabled = false;
-      saveMessage.textContent = '';
-
+    function reset(){
+      text=choose();
+      input.value='';
+      started=false;
+      finished=false;
+      completedScore=null;
+      scoreSaved=false;
+      saveScoreButton.disabled=false;
+      saveMessage.textContent='';
       result.classList.remove('show');
-
       draw();
       input.focus();
     }
 
-    /* EVENT LISTENERS */
+    input.addEventListener('paste',event=>event.preventDefault());
 
-    input.addEventListener('paste', event => {
-      event.preventDefault();
-    });
-
-    input.addEventListener('input', () => {
-      if (!started && input.value) {
-        started = true;
-        startedAt = Date.now();
+    input.addEventListener('input',()=>{
+      if(!started&&input.value){
+        started=true;
+        startedAt=Date.now();
       }
 
       draw();
 
-      if (input.value.length >= text.length) {
-        finish();
-      }
+      if(input.value.length>=text.length)finish();
     });
 
-    document.getElementById('newText').onclick = reset;
-    document.getElementById('again').onclick = reset;
+    document.getElementById('newText').onclick=reset;
+    document.getElementById('again').onclick=reset;
+    saveScoreButton.addEventListener('click',saveCompletedScore);
 
-    saveScoreButton.addEventListener(
-      'click',
-      saveCompletedScore
-    );
-
-    leaderboardName.addEventListener('keydown', event => {
-      if (event.key === 'Enter') {
+    leaderboardName.addEventListener('keydown',event=>{
+      if(event.key==='Enter'){
         event.preventDefault();
         saveCompletedScore();
       }
     });
 
-    document.addEventListener('keydown', event => {
-      if (
-        finished &&
-        event.key === 'Enter' &&
-        document.activeElement !== leaderboardName
-      ) {
+    document.addEventListener('keydown',event=>{
+      if(finished&&event.key==='Enter'&&document.activeElement!==leaderboardName){
         event.preventDefault();
         reset();
       }
     });
 
-    window.addEventListener('storage', event => {
-      if (event.key === LEADERBOARD_KEY) {
-        renderLeaderboard();
-      }
+    refreshLeaderboard();
+    setInterval(refreshLeaderboard,30000);
+
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden)refreshLeaderboard();
     });
 
-    /* START */
-
-    renderLeaderboard();
     reset();
-
   </script>
 </body>
 </html>
