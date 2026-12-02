@@ -104,7 +104,7 @@
   </main>
 
   <script>
-    const API_URL = 'https://typing-leaderboard-api.ben-scalzo11.workers.dev';
+    const API_URL = 'https://api.benscalzo.me';
 
     const passages=[
       "A paper map folds into a rectangle, but it holds a whole world of roads, rivers, and tiny towns. The best part is tracing a route with one finger and imagining every stop along the way.",
@@ -196,7 +196,7 @@
 
         const name=document.createElement('span');
         name.className='leaderboard-name';
-        name.textContent=score.username;
+        name.textContent=score.name;
 
         const stats=document.createElement('span');
         stats.className='leaderboard-stats';
@@ -224,14 +224,12 @@
         if(!response.ok)throw new Error('Leaderboard request failed');
 
         const data=await response.json();
-        if(!data.success)throw new Error('Invalid leaderboard response');
-
-        renderLeaderboard(data.scores);
+        renderLeaderboard(data);
       }catch(error){
         leaderboardList.replaceChildren();
         const message=document.createElement('li');
         message.className='leaderboard-empty';
-        message.textContent='Leaderboard temporarily unavailable. It may take a moment to wake up.';
+        message.textContent='Leaderboard temporarily unavailable. Please try again shortly.';
         leaderboardList.appendChild(message);
       }finally{
         leaderboardLoading=false;
@@ -295,15 +293,15 @@
         return;
       }
 
-      const username=leaderboardName.value.trim();
+      const name=leaderboardName.value.trim();
 
-      if(!username){
+      if(!name){
         saveMessage.textContent='Please enter a username first.';
         leaderboardName.focus();
         return;
       }
 
-      if(username.length>20){
+      if(name.length>20){
         saveMessage.textContent='Username must be 20 characters or fewer.';
         return;
       }
@@ -316,7 +314,7 @@
           method:'POST',
           headers:{'Content-Type':'application/json'},
           body:JSON.stringify({
-            username,
+            name,
             wpm:completedScore.wpm,
             accuracy:completedScore.accuracy
           })
@@ -330,11 +328,11 @@
 
         scoreSaved=true;
 
-        const scores=Array.isArray(data.scores)?data.scores:[];
+        const scores=Array.isArray(data.leaderboard)?data.leaderboard:[];
         renderLeaderboard(scores);
 
         const madeTopThree=scores.some(score=>
-          score.username===username&&
+          score.name===name&&
           Number(score.wpm)===completedScore.wpm&&
           Number(score.accuracy)===completedScore.accuracy
         );
