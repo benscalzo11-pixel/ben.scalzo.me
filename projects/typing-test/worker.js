@@ -5,6 +5,8 @@ const ALLOWED_ORIGINS = [
 ];
 
 const STORAGE_KEY = "global_top_scores";
+const MAX_SCORES = 10;
+const MIN_ACCURACY = 96;
 
 export default {
   async fetch(request, env) {
@@ -32,11 +34,14 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
+    // GET LEADERBOARD
     if (url.pathname === "/leaderboard" && request.method === "GET") {
       try {
-        const scores = await env.LEADERBOARD_KV.get(STORAGE_KEY, "json");
+        const scores =
+          (await env.LEADERBOARD_KV.get(STORAGE_KEY, "json")) || [];
+
         return new Response(
-          JSON.stringify(scores || []),
+          JSON.stringify(scores.slice(0, MAX_SCORES)),
           { status: 200, headers }
         );
       } catch (error) {
@@ -47,11 +52,15 @@ export default {
       }
     }
 
+    // SUBMIT SCORE
     if (url.pathname === "/scores" && request.method === "POST") {
       try {
         const body = await request.json();
 
-        const name = String(body.name || "Anonymous").trim().slice(0, 20);
+        const name = String(body.name || "Anonymous")
+          .trim()
+          .slice(0, 20);
+
         const wpm = Number(body.wpm);
         const accuracy = Number(body.accuracy);
 
@@ -60,11 +69,13 @@ export default {
           !Number.isFinite(accuracy) ||
           wpm < 0 ||
           wpm > 300 ||
-          accuracy < 0 ||
+          accuracy < MIN_ACCURACY ||
           accuracy > 100
         ) {
           return new Response(
-            JSON.stringify({ error: "Invalid score" }),
+            JSON.stringify({
+              error: "Score does not meet the requirements"
+            }),
             { status: 400, headers }
           );
         }
@@ -72,6 +83,8 @@ export default {
         const scores =
           (await env.LEADERBOARD_KV.get(STORAGE_KEY, "json")) || [];
 
+        // Add the new score.
+        // Multiple scores from the same person are allowed.
         scores.push({
           name,
           wpm,
@@ -79,9 +92,13 @@ export default {
           date: new Date().toISOString()
         });
 
+        // Sort from highest WPM to lowest.
         scores.sort((a, b) => b.wpm - a.wpm);
-        const topScores = scores.slice(0, 3);
 
+        // Keep only the top 10 scores.
+        const topScores = scores.slice(0, MAX_SCORES);
+
+        // Save the updated leaderboard.
         await env.LEADERBOARD_KV.put(
           STORAGE_KEY,
           JSON.stringify(topScores)
