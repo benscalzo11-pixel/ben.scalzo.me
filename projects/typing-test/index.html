@@ -35,7 +35,8 @@
     .score span{font-size:11px;color:var(--muted);letter-spacing:.12em}
     .shortcut{margin:0 0 14px;color:var(--muted);font-size:12px}
     .shortcut kbd{border:1px solid #495264;border-radius:4px;padding:2px 5px;color:var(--text);font:inherit}
-    .save-score{width:min(330px,100%);margin:0 auto 14px}
+    .save-score{display:none;width:min(330px,100%);margin:0 auto 14px}
+    .save-score.visible{display:block}
     .save-score label{display:block;text-align:left;color:var(--muted);font-size:12px;margin:0 0 7px}
     .save-row{display:flex;gap:8px}
     .save-row input{min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;background:#181d27;color:var(--text);padding:10px 11px;font:14px Inter,system-ui,sans-serif;outline:none}
@@ -68,6 +69,7 @@
         <div class="words" id="words"></div>
         <textarea id="input" aria-label="Type the displayed paragraph" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
         <div class="bottom"><span class="hint">Click the paragraph and start typing.</span><button id="newText">New paragraph</button></div>
+
         <div class="result" id="result">
           <div>
             <small>PARAGRAPH COMPLETE</small>
@@ -77,7 +79,8 @@
               <div class="score"><b id="finalAccuracy">100%</b><span>ACCURACY</span></div>
               <div class="score"><b id="finalTime">0s</b><span>TIME</span></div>
             </div>
-            <div class="save-score">
+
+            <div class="save-score" id="saveScoreSection">
               <label for="leaderboardName">Save your score (96% accuracy required)</label>
               <div class="save-row">
                 <input id="leaderboardName" type="text" maxlength="20" placeholder="Your username" autocomplete="nickname">
@@ -85,6 +88,7 @@
               </div>
               <p class="save-message" id="saveMessage" aria-live="polite"></p>
             </div>
+
             <p class="shortcut">Press <kbd>Enter</kbd> for the next paragraph</p>
             <button id="again">Next paragraph</button>
           </div>
@@ -106,7 +110,7 @@
   <script>
     const API_URL = 'https://api.benscalzo.me';
 
-    const passages=[
+    const passages = [
       "A paper map folds into a rectangle, but it holds a whole world of roads, rivers, and tiny towns. The best part is tracing a route with one finger and imagining every stop along the way.",
       "Early in the morning, the bakery window fogged up while trays of bread cooled inside. A cyclist paused at the corner, caught the warm smell, and decided breakfast could wait no longer.",
       "The library return slot made a soft clunk each time a book landed inside. On the other side of the wall, someone was already sorting stories into neat rows for their next readers.",
@@ -159,248 +163,354 @@
       "The violinist paused before the last note, letting the room hold its breath. When the sound finally faded, nobody moved for a moment because the silence felt like part of the music.",
       "A small robot crossed the classroom floor, stopped at a wall, and turned around. It was not very fast, but everyone watching knew it had just solved a problem on its own.",
       "The best seat on a ferry is outside near the railing. The wind is louder, the water is brighter, and every passing island looks like it might hold a secret.",
-      "A pencil sketch begins with light marks that can almost disappear. Slowly, the lines become shapes, the shapes become a face or a place, and the blank paper stops being blank."
+      "A pencil sketch begins with light marks that can almost disappear. Slowly, the lines become shapes, the shapes become a face or a place, and the blank paper stops being blank.",
+
+      "The clockmaker kept hundreds of tiny gears in labeled drawers. Each one had a purpose, and even the smallest piece could stop an entire machine from working correctly.",
+      "A mountain trail can look simple from the parking lot. After a few turns, the trees open into a view that makes every careful step feel worthwhile.",
+      "The spaceship model took three weekends to finish. Its builder painted every panel by hand and added a tiny window that nobody would notice unless they looked closely.",
+      "The classroom became quiet when the lights went out. For a few seconds, everyone waited, until the emergency lights appeared and the lesson continued.",
+      "A paper airplane can travel farther than expected when its wings are folded evenly. Small adjustments make a difference, especially when the room is full of moving air.",
+      "The train crossed a long bridge above the valley. From the window, the river looked like a silver ribbon, and the houses seemed smaller than pieces on a board game.",
+      "The photographer arrived before sunrise to capture the empty streets. By the time the first shop opened, the best light had already passed over the rooftops.",
+      "A collection of old coins can tell a story about trade, travel, and changing designs. Each coin is small, but together they form a timeline you can hold.",
+      "The lighthouse keeper checked the lamp before the fog rolled in. The beam moved slowly across the water, giving distant boats a steady point to follow.",
+      "A clever invention often begins with an everyday annoyance. Someone notices a problem, tries a simple solution, and discovers that other people have been waiting for the same idea.",
+      "The basketball bounced twice near the sideline before a player caught it. The crowd followed the movement, waiting to see which team would turn the moment into an opportunity.",
+      "The art room smelled of paint and paper. Every table held a different project, and the walls were covered with ideas that had started as blank sheets.",
+      "A quiet village road curved past fields and stone fences. The route was longer than the highway, but it offered a view that made the extra time worthwhile.",
+      "The puzzle box had no obvious handle or keyhole. Its owner rotated the wooden pieces slowly, searching for the small movement that would reveal the hidden compartment.",
+      "The weather report predicted clear skies, but clouds gathered over the hills. A picnic blanket was folded away, and the afternoon became an unexpected visit to the museum.",
+      "A good map does more than show where places are. It helps people understand distance, direction, and how separate locations fit into one larger picture.",
+      "The drummer practiced the same rhythm until every beat sounded even. When the rest of the band arrived, the song felt easier because the difficult part was already familiar.",
+      "The aquarium staff prepared food before visitors arrived. Each tank had different needs, and the morning routine depended on careful attention to every detail.",
+      "A small boat drifted beside the dock while its owner checked the ropes. The water moved gently beneath it, making the reflections look like paintings that never stayed still.",
+      "The science club built a weather station from simple parts. It measured temperature and rainfall, then displayed the results so the whole school could follow the changes.",
+      "A new language becomes easier when you notice patterns between words. Repetition helps, but curiosity makes people want to keep learning after the lesson ends.",
+      "The old theater had red seats, painted ceilings, and a stage that looked larger from the audience. Before the show began, the curtains moved slightly in the warm air.",
+      "A bicycle bell is a small sound with a useful purpose. It lets people know someone is approaching without needing to interrupt the whole street.",
+      "The gardener planted herbs beside the kitchen door. Their leaves were easy to reach, and the scent changed whenever someone brushed past them on the way inside.",
+      "The planetarium ceiling filled with stars as the lights dimmed. A guide explained the constellations, connecting distant points into shapes people had imagined for centuries.",
+      "The delivery driver checked the address twice before leaving the warehouse. A clear label and a careful route saved time for everyone waiting at the other end.",
+      "A wooden bridge creaked gently as hikers crossed it. Below, the stream passed over smooth stones, making a steady sound that followed them along the path.",
+      "The chess player studied the board before moving a single piece. A strong plan was not always obvious, but patience helped reveal possibilities that were easy to miss.",
+      "The bakery introduced a new recipe using orange and cinnamon. Customers noticed the smell from the sidewalk, and the first tray disappeared before the afternoon rush.",
+      "A telescope on the balcony pointed toward the brightest planet in the evening sky. The view was small, but it made the enormous distance feel more understandable.",
+      "The museum guide asked everyone to look closely at the oldest photograph. A tiny detail in the corner revealed something important about the people who had taken it.",
+      "The robotics team tested its machine on a track made from cardboard. It turned too early on the first attempt, so the group adjusted the instructions and tried again.",
+      "A good story gives every detail a reason to be there. Even a small object introduced early can become important when the final chapter arrives.",
+      "The rain stopped just before the outdoor concert began. Workers dried the seats, musicians checked their instruments, and the audience returned with umbrellas tucked away.",
+      "The mountain cabin had a window facing the valley. At sunrise, the mist lifted slowly, revealing rooftops, trees, and a road that disappeared around the ridge.",
+      "A notebook filled with sketches can become a record of changing ideas. Some drawings are carefully finished, while others are quick reminders of something worth exploring later.",
+      "The sailing instructor explained how to read the wind by watching the water. Small ripples appeared before stronger gusts arrived, giving the crew time to prepare.",
+      "The train conductor announced the next station while the doors remained closed. Passengers gathered their bags, checked their tickets, and prepared for the platform ahead.",
+      "A bright red umbrella stood out among the gray coats in the station. Its owner carried it carefully, making sure the pointed end did not bump anyone nearby.",
+      "The computer lab had rows of monitors and a quiet hum from the machines. Students worked through problems, tested their ideas, and compared different solutions.",
+      "A waterfall can sound louder than expected when you approach it. The spray catches the light, and the river below carries the water onward through the forest."
     ];
 
-    const words=document.getElementById('words');
-    const input=document.getElementById('input');
-    const result=document.getElementById('result');
-    const leaderboardList=document.getElementById('leaderboardList');
-    const leaderboardName=document.getElementById('leaderboardName');
-    const saveScoreButton=document.getElementById('saveScore');
-    const saveMessage=document.getElementById('saveMessage');
+    const words = document.getElementById('words');
+    const input = document.getElementById('input');
+    const result = document.getElementById('result');
+    const leaderboardList = document.getElementById('leaderboardList');
+    const leaderboardName = document.getElementById('leaderboardName');
+    const saveScoreButton = document.getElementById('saveScore');
+    const saveScoreSection = document.getElementById('saveScoreSection');
+    const saveMessage = document.getElementById('saveMessage');
 
-    let text='',startedAt=0,started=false,finished=false,last=-1;
-    let completedScore=null;
-    let scoreSaved=false;
-    let leaderboardLoading=false;
+    let text = '';
+    let startedAt = 0;
+    let started = false;
+    let finished = false;
+    let last = -1;
+    let completedScore = null;
+    let scoreSaved = false;
+    let leaderboardLoading = false;
 
-    function renderLeaderboard(scores){
+    function renderLeaderboard(scores) {
       leaderboardList.replaceChildren();
 
-      if(!Array.isArray(scores)||scores.length===0){
-        const empty=document.createElement('li');
-        empty.className='leaderboard-empty';
-        empty.textContent='No scores yet. Be the first to qualify!';
+      if (!Array.isArray(scores) || scores.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'leaderboard-empty';
+        empty.textContent = 'No scores yet. Be the first to qualify!';
         leaderboardList.appendChild(empty);
         return;
       }
 
-      scores.slice(0,3).forEach((score,index)=>{
-        const item=document.createElement('li');
-        item.className='leaderboard-item';
+      scores.slice(0, 3).forEach((score, index) => {
+        const item = document.createElement('li');
+        item.className = 'leaderboard-item';
 
-        const rank=document.createElement('span');
-        rank.className='leaderboard-rank';
-        rank.textContent='#'+(index+1);
+        const rank = document.createElement('span');
+        rank.className = 'leaderboard-rank';
+        rank.textContent = '#' + (index + 1);
 
-        const name=document.createElement('span');
-        name.className='leaderboard-name';
-        name.textContent=score.name;
+        const name = document.createElement('span');
+        name.className = 'leaderboard-name';
+        name.textContent = score.name;
 
-        const stats=document.createElement('span');
-        stats.className='leaderboard-stats';
+        const stats = document.createElement('span');
+        stats.className = 'leaderboard-stats';
 
-        const wpm=document.createElement('span');
-        wpm.className='leaderboard-wpm';
-        wpm.textContent=score.wpm+' WPM';
+        const wpm = document.createElement('span');
+        wpm.className = 'leaderboard-wpm';
+        wpm.textContent = score.wpm + ' WPM';
 
-        const accuracy=document.createElement('span');
-        accuracy.className='leaderboard-accuracy';
-        accuracy.textContent=score.accuracy+'% accuracy';
+        const accuracy = document.createElement('span');
+        accuracy.className = 'leaderboard-accuracy';
+        accuracy.textContent = score.accuracy + '% accuracy';
 
-        stats.append(wpm,accuracy);
-        item.append(rank,name,stats);
+        stats.append(wpm, accuracy);
+        item.append(rank, name, stats);
         leaderboardList.appendChild(item);
       });
     }
 
-    async function refreshLeaderboard(){
-      if(leaderboardLoading)return;
-      leaderboardLoading=true;
+    async function getLeaderboard() {
+      const response = await fetch(API_URL + '/leaderboard', {
+        cache: 'no-store'
+      });
 
-      try{
-        const response=await fetch(API_URL+'/leaderboard',{cache:'no-store'});
-        if(!response.ok)throw new Error('Leaderboard request failed');
+      if (!response.ok) {
+        throw new Error('Leaderboard request failed');
+      }
 
-        const data=await response.json();
-        renderLeaderboard(data);
-      }catch(error){
+      const scores = await response.json();
+
+      if (!Array.isArray(scores)) {
+        throw new Error('Invalid leaderboard response');
+      }
+
+      return scores;
+    }
+
+    async function refreshLeaderboard() {
+      if (leaderboardLoading) return;
+      leaderboardLoading = true;
+
+      try {
+        const scores = await getLeaderboard();
+        renderLeaderboard(scores);
+      } catch (error) {
         leaderboardList.replaceChildren();
-        const message=document.createElement('li');
-        message.className='leaderboard-empty';
-        message.textContent='Leaderboard temporarily unavailable. Please try again shortly.';
+        const message = document.createElement('li');
+        message.className = 'leaderboard-empty';
+        message.textContent = 'Leaderboard temporarily unavailable. Please try again shortly.';
         leaderboardList.appendChild(message);
-      }finally{
-        leaderboardLoading=false;
+      } finally {
+        leaderboardLoading = false;
       }
     }
 
-    function choose(){
+    function choose() {
       let next;
-      do{next=Math.floor(Math.random()*passages.length)}while(next===last);
-      last=next;
+      do {
+        next = Math.floor(Math.random() * passages.length);
+      } while (next === last);
+
+      last = next;
       return passages[next];
     }
 
-    function draw(){
-      const typed=input.value;
-      const fragment=document.createDocumentFragment();
+    function draw() {
+      const typed = input.value;
+      const fragment = document.createDocumentFragment();
 
-      for(let i=0;i<text.length;i++){
-        const span=document.createElement('span');
-        const cls=i<typed.length?(typed[i]===text[i]?'correct':'wrong'):i===typed.length?'current':'';
-        if(cls)span.className=cls;
-        span.textContent=text[i];
+      for (let i = 0; i < text.length; i++) {
+        const span = document.createElement('span');
+        const cls = i < typed.length
+          ? (typed[i] === text[i] ? 'correct' : 'wrong')
+          : i === typed.length ? 'current' : '';
+
+        if (cls) span.className = cls;
+        span.textContent = text[i];
         fragment.appendChild(span);
       }
 
       words.replaceChildren(fragment);
     }
 
-    function finish(){
-      if(finished)return;
-      finished=true;
+    async function checkEligibility(score) {
+      if (score.accuracy < 96) return false;
 
-      const seconds=Math.max((Date.now()-startedAt)/1000,.1);
-      const typed=input.value;
-      const correct=[...typed].filter((character,index)=>character===text[index]).length;
-      const wpm=Math.round((correct/5)/(seconds/60));
-      const accuracy=typed.length?Math.round(correct/typed.length*100):100;
+      try {
+        const scores = await getLeaderboard();
 
-      completedScore={wpm,accuracy};
-      scoreSaved=false;
+        // If fewer than three scores exist, a score with 96% accuracy qualifies.
+        if (scores.length < 3) return true;
 
-      document.getElementById('finalWpm').textContent=wpm;
-      document.getElementById('finalAccuracy').textContent=accuracy+'%';
-      document.getElementById('finalTime').textContent=Math.round(seconds)+'s';
+        const lowestTopScore = Number(scores[2].wpm);
 
-      leaderboardName.value='';
-      saveMessage.textContent=accuracy<96?'Score not eligible: accuracy must be at least 96%.':'';
-      saveScoreButton.disabled=accuracy<96;
+        // A score must match or beat the current third-place WPM.
+        return score.wpm >= lowestTopScore;
+      } catch (error) {
+        // If the leaderboard cannot be checked, do not show the save option.
+        return false;
+      }
+    }
+
+    async function finish() {
+      if (finished) return;
+      finished = true;
+
+      const seconds = Math.max((Date.now() - startedAt) / 1000, 0.1);
+      const typed = input.value;
+      const correct = [...typed].filter((character, index) => character === text[index]).length;
+      const wpm = Math.round((correct / 5) / (seconds / 60));
+      const accuracy = typed.length ? Math.round(correct / typed.length * 100) : 100;
+
+      completedScore = { wpm, accuracy };
+      scoreSaved = false;
+
+      document.getElementById('finalWpm').textContent = wpm;
+      document.getElementById('finalAccuracy').textContent = accuracy + '%';
+      document.getElementById('finalTime').textContent = Math.round(seconds) + 's';
+
+      leaderboardName.value = '';
+      saveMessage.textContent = '';
+      saveScoreSection.classList.remove('visible');
+      saveScoreButton.disabled = false;
 
       input.blur();
       result.classList.add('show');
 
-      if(accuracy>=96)leaderboardName.focus();
+      if (accuracy >= 96) {
+        const eligible = await checkEligibility(completedScore);
+
+        // Do not show the save form if the score does not qualify.
+        if (eligible && finished && completedScore) {
+          saveScoreSection.classList.add('visible');
+          leaderboardName.focus();
+        }
+      }
     }
 
-    async function saveCompletedScore(){
-      if(!completedScore||scoreSaved)return;
+    async function saveCompletedScore() {
+      if (!completedScore || scoreSaved) return;
 
-      if(completedScore.accuracy<96){
-        saveMessage.textContent='Score not eligible: accuracy must be at least 96%.';
-        return;
-      }
+      if (completedScore.accuracy < 96) return;
 
-      const name=leaderboardName.value.trim();
+      const name = leaderboardName.value.trim();
 
-      if(!name){
-        saveMessage.textContent='Please enter a username first.';
+      if (!name) {
+        saveMessage.textContent = 'Please enter a username first.';
         leaderboardName.focus();
         return;
       }
 
-      if(name.length>20){
-        saveMessage.textContent='Username must be 20 characters or fewer.';
+      if (name.length > 20) {
+        saveMessage.textContent = 'Username must be 20 characters or fewer.';
         return;
       }
 
-      saveScoreButton.disabled=true;
-      saveMessage.textContent='Submitting score...';
+      // Check eligibility again immediately before submitting.
+      saveScoreButton.disabled = true;
+      saveMessage.textContent = 'Checking leaderboard...';
 
-      try{
-        const response=await fetch(API_URL+'/scores',{
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({
+      const stillEligible = await checkEligibility(completedScore);
+
+      if (!stillEligible) {
+        saveScoreSection.classList.remove('visible');
+        return;
+      }
+
+      saveMessage.textContent = 'Submitting score...';
+
+      try {
+        const response = await fetch(API_URL + '/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
             name,
-            wpm:completedScore.wpm,
-            accuracy:completedScore.accuracy
+            wpm: completedScore.wpm,
+            accuracy: completedScore.accuracy
           })
         });
 
-        const data=await response.json();
+        const data = await response.json();
 
-        if(!response.ok||!data.success){
-          throw new Error(data.error||'Could not submit score.');
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || 'Could not submit score.');
         }
 
-        scoreSaved=true;
+        scoreSaved = true;
 
-        const scores=Array.isArray(data.leaderboard)?data.leaderboard:[];
+        const scores = Array.isArray(data.leaderboard) ? data.leaderboard : [];
         renderLeaderboard(scores);
 
-        const madeTopThree=scores.some(score=>
-          score.name===name&&
-          Number(score.wpm)===completedScore.wpm&&
-          Number(score.accuracy)===completedScore.accuracy
+        const madeTopThree = scores.some(score =>
+          score.name === name &&
+          Number(score.wpm) === completedScore.wpm &&
+          Number(score.accuracy) === completedScore.accuracy
         );
 
-        if(madeTopThree){
-          saveMessage.textContent='Score submitted! You are on the global leaderboard.';
-        }else{
-          saveMessage.textContent='Score submitted, but it did not make the top 3. Keep practicing!';
+        if (madeTopThree) {
+          saveMessage.textContent = 'Score submitted! You are on the global leaderboard.';
+        } else {
+          saveScoreSection.classList.remove('visible');
         }
 
-        saveScoreButton.disabled=true;
+        saveScoreButton.disabled = true;
         refreshLeaderboard();
-      }catch(error){
-        saveMessage.textContent='Could not submit score. Please try again.';
-        saveScoreButton.disabled=false;
+      } catch (error) {
+        saveMessage.textContent = 'Could not submit score. Please try again.';
+        saveScoreButton.disabled = false;
       }
     }
 
-    function reset(){
-      text=choose();
-      input.value='';
-      started=false;
-      finished=false;
-      completedScore=null;
-      scoreSaved=false;
-      saveScoreButton.disabled=false;
-      saveMessage.textContent='';
+    function reset() {
+      text = choose();
+      input.value = '';
+      started = false;
+      finished = false;
+      completedScore = null;
+      scoreSaved = false;
+      saveScoreButton.disabled = false;
+      saveScoreSection.classList.remove('visible');
+      saveMessage.textContent = '';
       result.classList.remove('show');
       draw();
       input.focus();
     }
 
-    input.addEventListener('paste',event=>event.preventDefault());
+    input.addEventListener('paste', event => event.preventDefault());
 
-    input.addEventListener('input',()=>{
-      if(!started&&input.value){
-        started=true;
-        startedAt=Date.now();
+    input.addEventListener('input', () => {
+      if (!started && input.value) {
+        started = true;
+        startedAt = Date.now();
       }
 
       draw();
 
-      if(input.value.length>=text.length)finish();
+      if (input.value.length >= text.length) {
+        finish();
+      }
     });
 
-    document.getElementById('newText').onclick=reset;
-    document.getElementById('again').onclick=reset;
-    saveScoreButton.addEventListener('click',saveCompletedScore);
+    document.getElementById('newText').onclick = reset;
+    document.getElementById('again').onclick = reset;
+    saveScoreButton.addEventListener('click', saveCompletedScore);
 
-    leaderboardName.addEventListener('keydown',event=>{
-      if(event.key==='Enter'){
+    leaderboardName.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
         event.preventDefault();
         saveCompletedScore();
       }
     });
 
-    document.addEventListener('keydown',event=>{
-      if(finished&&event.key==='Enter'&&document.activeElement!==leaderboardName){
+    document.addEventListener('keydown', event => {
+      if (finished && event.key === 'Enter' && document.activeElement !== leaderboardName) {
         event.preventDefault();
         reset();
       }
     });
 
     refreshLeaderboard();
-    setInterval(refreshLeaderboard,30000);
+    setInterval(refreshLeaderboard, 30000);
 
-    document.addEventListener('visibilitychange',()=>{
-      if(!document.hidden)refreshLeaderboard();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshLeaderboard();
     });
 
     reset();
