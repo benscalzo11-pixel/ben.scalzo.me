@@ -393,8 +393,7 @@
       const name = leaderboardName.value.trim();
 
       if (!name) {
-        saveMessage.textContent = 'Please enter a username first.';
-        leaderboardName.focus();
+         reset();
         return;
       }
 
