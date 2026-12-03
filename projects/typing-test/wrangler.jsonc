@@ -1,0 +1,14 @@
+
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "typing-leaderboard-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": true,
+  "kv_namespaces": [
+    {
+      "binding": "LEADERBOARD_KV",
+      "id": "23b6a994dd9b40f2bc234239074c63c7"
+    }
+  ]
+}
