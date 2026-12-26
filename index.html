@@ -16,6 +16,27 @@
     .project { display:flex; align-items:center; justify-content:space-between; padding:19px 3px; border-bottom:1px solid var(--line); color:var(--text); text-decoration:none; font-size:18px; font-weight:650; letter-spacing:-.025em; transition:color .16s, padding .16s; }
     .project span { color:#7f8998; font-size:18px; font-weight:400; }
     .project:hover { color:#9eff6a; padding-left:9px; }
+    .featured {
+      position:relative; isolation:isolate; overflow:hidden;
+      display:flex; align-items:center; gap:14px;
+      margin:-1px 0 8px; padding:24px clamp(16px, 4vw, 28px);
+      background:#9eff6a; color:#101216; border-radius:12px;
+      font-size:clamp(28px, 5vw, 36px); font-weight:800;
+      line-height:1; letter-spacing:-.055em; text-decoration:none;
+      transition:background-color .16s;
+    }
+    .featured::before {
+      content:""; position:absolute; inset:0 0 0 auto; width:min(48%, 264px); z-index:-1;
+      background:repeating-conic-gradient(#10121620 0 25%, transparent 0 50%) right center / 48px 48px;
+      mask-image:linear-gradient(to right, transparent, black);
+    }
+    .featured svg { width:1.12em; height:1.12em; }
+    .featured span { margin-left:auto; font-weight:500; transition:transform .16s; }
+    .featured:hover { background:#b5ff8e; }
+    .featured:focus-visible { outline:3px solid white; outline-offset:4px; }
+    @media (prefers-reduced-motion:no-preference) {
+      .featured:is(:hover, :focus-visible) span { transform:translateX(5px); }
+    }
     @media (max-width:560px) { main { width:min(100% - 28px, 860px); } h1 { margin-top:76px; } }
   </style>
 </head>
@@ -24,6 +45,13 @@
     <header class="name">ben.scalzo</header>
     <h1>Projects</h1>
     <section class="projects" aria-label="Projects">
+      <a class="featured" href="https://chess.benscalzo.me/">
+        <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M8 32c0-9 11-11 13-18l-6 4-3 5-8-3 1-5 10-9 1-5 5 4C31 6 36 16 34 32H8Zm8-22a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z"/>
+          <rect x="5" y="34" width="32" height="4" rx="1"/>
+        </svg>
+        Chess <span aria-hidden="true">→</span>
+      </a>
       <a class="project" href="projects/typing-test/"><span>Type</span><span>→</span></a>
       <a class="project" href="projects/Blue%20Flag%20Trap/"><span>Blue Flag Trap</span><span>→</span></a>
     </section>
